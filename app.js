@@ -1,9 +1,13 @@
 const filePicker = document.getElementById("file-picker");
-const displayedLyrics = document.getElementById("lyrics-list");
+const screens = document.querySelectorAll(".screen");
+const startButton = document.getElementById("start-button");
+const readyButton = document.getElementById("ready-button");
+const nextSongButton = document.getElementById("next-song-button");
+const guessButton = document.getElementById("guess-form-button");
 const guessInput = document.getElementById("guess-input");
 const guessForm = document.getElementById("guess-form");
-const guessButton = document.getElementById("guess-form-button");
-const nextSongButton = document.getElementById("next-song-button");
+const playersForm = document.getElementById("players-form");
+const displayedLyrics = document.getElementById("lyrics-list");
 
 const playlist = [];
 const defaultCSVFile = "default.csv";
@@ -57,6 +61,14 @@ function toggleSongButtonVisibility(){
   nextSongButton.hidden = !nextSongButton.hidden;
 }
 
+function showScreen(screenId) {
+  screens.forEach((screen) => {
+    const isActive = screen.id === screenId;
+    screen.hidden = !isActive;
+    screen.classList.toggle("is-active", isActive);
+  });
+}
+
 filePicker.addEventListener("change", (event) => {
   const file = event.target.files[0];
   if (!file) {
@@ -96,6 +108,23 @@ guessForm.addEventListener("submit", (event) => {
 nextSongButton.addEventListener("click", () => {
   toggleSongButtonVisibility();
   selectNewSong();
+});
+
+startButton.addEventListener("click", () => {
+  showScreen("players-screen");
+});
+
+playersForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (event.currentTarget.checkValidity()) {
+    showScreen("ready-screen");
+  }
+});
+
+readyButton.addEventListener("click", () => {
+  showScreen("game-screen");
+  document.querySelector("#guess-input").focus();
 });
 
 loadDefaultPlaylist();

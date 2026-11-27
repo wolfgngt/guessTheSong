@@ -83,34 +83,5 @@
 
     <script src="csvParser.js"></script>
     <script src="app.js"></script>
-
-    <script>
-      const screens = document.querySelectorAll(".screen");
-
-      function showScreen(screenId) {
-        screens.forEach((screen) => {
-          const isActive = screen.id === screenId;
-          screen.hidden = !isActive;
-          screen.classList.toggle("is-active", isActive);
-        });
-      }
-
-      document.querySelector("#start-button").addEventListener("click", () => {
-        showScreen("players-screen");
-      });
-
-      document.querySelector("#players-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        if (event.currentTarget.checkValidity()) {
-          showScreen("ready-screen");
-        }
-      });
-
-      document.querySelector("#ready-button").addEventListener("click", () => {
-        showScreen("game-screen");
-        document.querySelector("#guess-input").focus();
-      });
-    </script>
   </body>
 </html>
