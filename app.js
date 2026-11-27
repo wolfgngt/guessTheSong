@@ -87,9 +87,8 @@ filePicker.addEventListener("change", (event) => {
 
 guessForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const guess = guessInput.value.toLowerCase().trim();
 
-  if (guess === currentSong.title.toLowerCase().trim()) {
+  if (isMatch(guessInput.value,currentSong.title)) {
     revealSong(true);
     toggleSongButtonVisibility();
     return;
