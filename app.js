@@ -1,4 +1,3 @@
-//TODO remove filepicker from html
 const filePicker = document.getElementById("file-picker");
 const displayedLyrics = document.getElementById("lyrics-list");
 const guessInput = document.getElementById("guess-input");
@@ -6,13 +5,21 @@ const guessForm = document.getElementById("guess-form");
 const guessButton = document.getElementById("guess-form-button");
 const nextSongButton = document.getElementById("next-song-button");
 
-const songs = [];
-var currentSong = { artist:"", title:"", difficulty:1, lyrics:[] };
-var lyricsShownCount = 0;
+const playlist = [];
+const defaultCSVFile = "default.csv";
+let currentSong = { artist:"", title:"", difficulty:1, lyrics:[] };
+let lyricsShownCount = 0;
 
+async function loadDefaultPlaylist() {
+  const response = await fetch(defaultCSVFile);
+  const text = await response.text();
+  playlist.length=0;
+  playlist.push(... parseCSV(text));
+  selectNewSong();
+}
 
 function selectNewSong() {
-  currentSong = songs[Math.floor(Math.random() * songs.length)];
+  currentSong = playlist[Math.floor(Math.random() * playlist.length)];
 
   guessInput.value = "";
   lyricsShownCount = 0;
@@ -51,17 +58,19 @@ function toggleSongButtonVisibility(){
 }
 
 filePicker.addEventListener("change", (event) => {
-  const files = event.target.files;
+  const file = event.target.files[0];
+  if (!file) {
+    return;
+  }
 
   let reader = new FileReader();  
   reader.addEventListener("load", () => {
-    songs.push(... parseCSV(reader.result));
+    playlist.length=0;
+    playlist.push(... parseCSV(reader.result));
     selectNewSong();
   });
-
-  for (const file of files) {
-    reader.readAsText(file, "UTF-8");
-  }
+  
+  reader.readAsText(file, "UTF-8");
 });
 
 guessForm.addEventListener("submit", (event) => {
@@ -89,11 +98,13 @@ nextSongButton.addEventListener("click", () => {
   selectNewSong();
 });
 
+loadDefaultPlaylist();
+
 
 //TODO : nettoyage du guess (espaces, typos, accents)
 //TODO : ajouter un bouton pour skip
 //TODO : scoring? calculer + incrémenter du score
 //TODO : multi? assigner le score a une personne (menu déroulant truc du genre)
 //TODO : multi : attribution des points (choix joueur) uniquement si GG
-//TODO : QoL, ne plus avoir a charger csv, redémarrer partie, changer nb joueurs
+//TODO : QoL, redémarrer partie, changer nb joueurs
 //TODO : stocker score max en local? possibilité de réset score
