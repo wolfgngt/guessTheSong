@@ -3,6 +3,7 @@ const screens = document.querySelectorAll(".screen");
 const startButton = document.getElementById("start-button");
 const readyButton = document.getElementById("ready-button");
 const nextSongButton = document.getElementById("next-song-button");
+const skipSongButton = document.getElementById("skip-song-button");
 const guessButton = document.getElementById("guess-form-button");
 const guessInput = document.getElementById("guess-input");
 const guessForm = document.getElementById("guess-form");
@@ -58,6 +59,7 @@ function revealSong(success) {
 
 function toggleSongButtonVisibility(){
   guessButton.hidden = !guessButton.hidden;
+  skipSongButton.hidden = !skipSongButton.hidden;
   nextSongButton.hidden = !nextSongButton.hidden;
 }
 
@@ -107,6 +109,14 @@ guessForm.addEventListener("submit", (event) => {
 nextSongButton.addEventListener("click", () => {
   toggleSongButtonVisibility();
   selectNewSong();
+});
+
+skipSongButton.addEventListener("click", () => {
+  while (lyricsShownCount < currentSong.lyrics.length) {
+    showNextLyric();
+  }
+  revealSong(false);
+  toggleSongButtonVisibility();
 });
 
 startButton.addEventListener("click", () => {
