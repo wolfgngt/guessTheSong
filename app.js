@@ -6,7 +6,7 @@ const nextSongButton = document.getElementById("next-song-button");
 const skipSongButton = document.getElementById("skip-song-button");
 const guessButton = document.getElementById("guess-form-button");
 const guessInput = document.getElementById("guess-input");
-const guessForm = document.getElementById("guess-form");
+const guessSongForm = document.getElementById("guess-form");
 const playersForm = document.getElementById("players-form");
 const displayedLyrics = document.getElementById("lyrics-list");
 
@@ -26,7 +26,6 @@ async function loadDefaultPlaylist() {
 function selectNewSong() {
   currentSong = playlist[Math.floor(Math.random() * playlist.length)];
 
-  guessInput.value = "";
   lyricsShownCount = 0;
   displayedLyrics.innerHTML = "";
   displayedLyrics.scrollTop = displayedLyrics.scrollHeight;
@@ -54,10 +53,13 @@ function revealSong(success) {
   addLyricLine("C'était \"" + currentSong.title + "\" de " + currentSong.artist);
   displayedLyrics.scrollTop = displayedLyrics.scrollHeight;
 
-  guessInput.value = ""
+  toggleEndOfRoundVisibility();
 }
 
-function toggleSongButtonVisibility(){
+function toggleEndOfRoundVisibility(){
+  guessInput.value = "";
+  guessInput.disabled = !guessInput.disabled;
+  
   guessButton.hidden = !guessButton.hidden;
   skipSongButton.hidden = !skipSongButton.hidden;
   nextSongButton.hidden = !nextSongButton.hidden;
@@ -87,38 +89,6 @@ filePicker.addEventListener("change", (event) => {
   reader.readAsText(file, "UTF-8");
 });
 
-guessForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  if (isMatch(guessInput.value,currentSong.title)) {
-    revealSong(true);
-    toggleSongButtonVisibility();
-    return;
-  }
-
-  if (lyricsShownCount < currentSong.lyrics.length) {
-    showNextLyric();
-  } else {
-    revealSong(false);
-    toggleSongButtonVisibility();
-  }
-
-  guessInput.value = "";
-});
-
-nextSongButton.addEventListener("click", () => {
-  toggleSongButtonVisibility();
-  selectNewSong();
-});
-
-skipSongButton.addEventListener("click", () => {
-  while (lyricsShownCount < currentSong.lyrics.length) {
-    showNextLyric();
-  }
-  revealSong(false);
-  toggleSongButtonVisibility();
-});
-
 startButton.addEventListener("click", () => {
   showScreen("players-screen");
 });
@@ -134,6 +104,35 @@ playersForm.addEventListener("submit", (event) => {
 readyButton.addEventListener("click", () => {
   showScreen("game-screen");
   document.querySelector("#guess-input").focus();
+});
+
+guessSongForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (isMatch(guessInput.value,currentSong.title)) {
+    revealSong(true);
+    return;
+  }
+
+  if (lyricsShownCount < currentSong.lyrics.length) {
+    showNextLyric();
+  } else {
+    revealSong(false);
+  }
+
+  guessInput.value = "";
+});
+
+skipSongButton.addEventListener("click", () => {
+  while (lyricsShownCount < currentSong.lyrics.length) {
+    showNextLyric();
+  }
+  revealSong(false);
+});
+
+nextSongButton.addEventListener("click", () => {
+  toggleEndOfRoundVisibility();
+  selectNewSong();
 });
 
 loadDefaultPlaylist();
