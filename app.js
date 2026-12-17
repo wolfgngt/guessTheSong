@@ -7,7 +7,12 @@ const skipSongButton = document.getElementById("skip-song-button");
 const guessButton = document.getElementById("guess-form-button");
 const guessInput = document.getElementById("guess-input");
 const guessSongForm = document.getElementById("guess-form");
+const playerList = document.getElementById("player-list");
+const playerListContainer = document.getElementById("player-list-container");
 const playersForm = document.getElementById("players-form");
+const playerNamesForm = document.getElementById("player-names-form");
+const playerNameFields = document.getElementById("player-name-fields");
+const playersBackButton = document.getElementById("players-back-button");
 const songDifficulty = document.getElementById("song-difficulty");
 const songTheme = document.getElementById("song-theme");
 const displayedLyrics = document.getElementById("lyrics-list");
@@ -15,6 +20,7 @@ const displayedLyrics = document.getElementById("lyrics-list");
 const playlist = [];
 const defaultCSVFile = "default.csv";
 let currentSong = { artist:"", title:"", difficulty:1, theme:"Non renseigné", lyrics:[] };
+let players = [];
 let lyricsShownCount = 0;
 
 async function loadDefaultPlaylist() {
@@ -77,6 +83,36 @@ function showScreen(screenId) {
   });
 }
 
+function setupPlayerNameInputFields(count) {
+  playerNameFields.replaceChildren();
+
+  for (let index = 0; index < count; index++) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    const playerNumber = index + 1;
+    label.htmlFor = `player-name-${playerNumber}`;
+    label.textContent = `Joueur ${playerNumber}`;
+    input.type = "text";
+    input.id = `player-name-${playerNumber}`;
+    input.name = "player-name";
+    input.required = true;
+    input.placeholder = `Nom du joueur ${playerNumber}`;
+    playerNameFields.append(label, input);
+  }
+}
+
+function setDisplayedPlayerList() {
+  playerList.replaceChildren();
+
+  players.forEach((player) => {
+    const item = document.createElement("li");
+    item.textContent = `${player.name}`;
+    playerList.appendChild(item);
+  });
+
+  playerListContainer.hidden = players.length === 0;
+}
+
 filePicker.addEventListener("change", (event) => {
   const file = event.target.files[0];
   if (!file) {
@@ -99,10 +135,41 @@ startButton.addEventListener("click", () => {
 
 playersForm.addEventListener("submit", (event) => {
   event.preventDefault();
-
-  if (event.currentTarget.checkValidity()) {
-    showScreen("ready-screen");
+  if (!playersForm.checkValidity()) {
+    playersForm.reportValidity();
+    return;
   }
+
+  const playerCount = Number(new FormData(playersForm).get("player-count"));
+  setupPlayerNameInputFields(playerCount);
+  playersForm.hidden = true;
+  playerNamesForm.hidden = false;
+});
+
+playerNamesForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!playerNamesForm.checkValidity()) {
+    playerNamesForm.reportValidity();
+    return;
+  }
+
+  const nameInputs = playerNameFields.querySelectorAll('input[name="player-name"]');
+  players = Array.from(nameInputs, (input) => ({name: input.value.trim()}));
+  if (players.some((player) => player.name.length === 0)) {
+    nameInputs.forEach((input) => {
+      input.required = true;
+      input.value = input.value.trim();
+    });
+    return;
+  }
+
+  setDisplayedPlayerList();
+  showScreen("ready-screen");
+});
+
+playersBackButton.addEventListener("click", () => {
+  playerNamesForm.hidden = true;
+  playersForm.hidden = false;
 });
 
 readyButton.addEventListener("click", () => {
@@ -142,8 +209,6 @@ nextSongButton.addEventListener("click", () => {
 loadDefaultPlaylist();
 
 
-//TODO : nettoyage du guess (espaces, typos, accents)
-//TODO : ajouter un bouton pour skip
 //TODO : scoring? calculer + incrémenter du score
 //TODO : multi? assigner le score a une personne (menu déroulant truc du genre)
 //TODO : multi : attribution des points (choix joueur) uniquement si GG

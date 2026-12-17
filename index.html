@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
+    <div id="player-list-container">
+      <h2>Joueurs</h2>
+      <ul id="player-list"></ul>
+    </div>
     <main class="container" aria-live="polite">
       <section id="welcome-screen" class="screen is-active" aria-labelledby="welcome-title">
         <p class="eyebrow">Guess the song from the lyrics</p>
@@ -55,6 +59,14 @@
           </fieldset>
 
           <button type="submit" class="primary-button">Continuer</button>
+        </form>
+
+        <form id="player-names-form" hidden>
+          <div id="player-name-fields" class="player-name-fields"></div>
+          <div class="player-form-actions">
+            <button type="button" id="players-back-button">Retour</button>
+            <button type="submit" class="primary-button">Valider</button>
+          </div>
         </form>
       </section>
 
