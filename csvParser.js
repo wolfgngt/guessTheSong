@@ -1,6 +1,7 @@
 function parseCSV(text) {
   const songs = [];
   const lines = text.split(/\r?\n/);
+  const theme = "Non renseigné"; //TODO WOLF: ajouter les thèmes quand on aura le nouveau CSV
 
   for (const rawLine of lines) {
     const line = rawLine.split(";");
@@ -23,7 +24,7 @@ function parseCSV(text) {
       continue;
     }
 
-    songs.push({ artist, title, difficulty, lyrics });
+    songs.push({ artist, title, difficulty, theme:theme, lyrics });
   }
   return songs;
 }

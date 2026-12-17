@@ -8,11 +8,13 @@ const guessButton = document.getElementById("guess-form-button");
 const guessInput = document.getElementById("guess-input");
 const guessSongForm = document.getElementById("guess-form");
 const playersForm = document.getElementById("players-form");
+const songDifficulty = document.getElementById("song-difficulty");
+const songTheme = document.getElementById("song-theme");
 const displayedLyrics = document.getElementById("lyrics-list");
 
 const playlist = [];
 const defaultCSVFile = "default.csv";
-let currentSong = { artist:"", title:"", difficulty:1, lyrics:[] };
+let currentSong = { artist:"", title:"", difficulty:1, theme:"Non renseigné", lyrics:[] };
 let lyricsShownCount = 0;
 
 async function loadDefaultPlaylist() {
@@ -29,6 +31,8 @@ function selectNewSong() {
   lyricsShownCount = 0;
   displayedLyrics.innerHTML = "";
   displayedLyrics.scrollTop = displayedLyrics.scrollHeight;
+  songTheme.textContent = `Thème: ${currentSong.theme}`;
+  songDifficulty.textContent =  `Difficulté: ${currentSong.difficulty}`;
 
   showNextLyric();
 }
