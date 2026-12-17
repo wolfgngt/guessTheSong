@@ -1,6 +1,7 @@
 function normalizeText(text) {
   return String(text)
     .toLowerCase()
+    .replace(/&/g, "et") //
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "") // range de valeurs représentant les accents
     .replace(/[^\p{L}\p{N}]/gu, ""); // les charactères spéciaux (tout sauf A-Z 1-9 normalement)
